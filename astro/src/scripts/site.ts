@@ -27,6 +27,49 @@ function track(eventName: string, params: Record<string, string>) {
   gtag("event", eventName, params);
 }
 
+function trackGaClick(node: HTMLElement) {
+  const kind = node.dataset.ga;
+  const label = node.dataset.gaLabel ?? "";
+  const href = node instanceof HTMLAnchorElement ? node.href : "";
+  if (!kind) return;
+
+  switch (kind) {
+    case "contact":
+      track("contact_click", { method: label, ...(href ? { link_url: href } : {}) });
+      break;
+    case "project-details":
+      track("select_content", {
+        content_type: "project_details",
+        item_id: label,
+        ...(href ? { link_url: href } : {}),
+      });
+      break;
+    case "project-url":
+      track("select_content", {
+        content_type: "project_url",
+        item_id: label,
+        ...(href ? { link_url: href } : {}),
+      });
+      break;
+    case "project-code":
+      track("select_content", {
+        content_type: "project_code",
+        item_id: label,
+        ...(href ? { link_url: href } : {}),
+      });
+      break;
+    case "external-portfolio":
+      track("select_content", {
+        content_type: "external_portfolio",
+        item_id: label,
+        ...(href ? { link_url: href } : {}),
+      });
+      break;
+    default:
+      break;
+  }
+}
+
 function readConsent(): ConsentChoices | null {
   const raw = localStorage.getItem(CONSENT_KEY);
   if (!raw) return null;
@@ -158,6 +201,7 @@ function initForm() {
         headers: { Accept: "application/json" },
       });
       if (!response.ok) throw new Error("Could not send");
+      track("contact_click", { method: "Contact form" });
       form.replaceWith(
         Object.assign(document.createElement("p"), {
           className: "text-center font-display text-2xl",
@@ -175,20 +219,7 @@ function initAnalytics() {
   document.querySelectorAll<HTMLElement>("[data-ga]").forEach((node) => {
     if (node.dataset.gaReady === "true") return;
     node.dataset.gaReady = "true";
-    node.addEventListener("click", () => {
-      const kind = node.dataset.ga;
-      const label = node.dataset.gaLabel ?? "";
-      if (kind === "contact") track("contact_click", { method: label });
-      if (kind === "project-details") {
-        track("select_content", { content_type: "project_details", item_id: label });
-      }
-      if (kind === "project-url") {
-        track("select_content", { content_type: "project_url", item_id: label });
-      }
-      if (kind === "external-portfolio") {
-        track("select_content", { content_type: "external_portfolio", item_id: label });
-      }
-    });
+    node.addEventListener("click", () => trackGaClick(node));
   });
 
   const measurementId = document.body.dataset.gaId;

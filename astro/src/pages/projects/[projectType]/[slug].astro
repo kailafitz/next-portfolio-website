@@ -82,7 +82,14 @@ const metaRows = [
         <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
           {
             project.githubUrl && (
-              <a class="btn btn-light w-full sm:w-auto" href={project.githubUrl} target="_blank" rel="noreferrer">
+              <a
+                class="btn btn-light w-full sm:w-auto"
+                href={project.githubUrl}
+                target="_blank"
+                rel="noreferrer"
+                data-ga="project-code"
+                data-ga-label={project.slug}
+              >
                 <Icon name="github" class="h-6 w-6" strokeWidth={1.1} />
                 View code
               </a>
@@ -96,7 +103,7 @@ const metaRows = [
                 target="_blank"
                 rel="noreferrer"
                 data-ga="project-url"
-                data-ga-label={project.projectName}
+                data-ga-label={project.slug}
               >
                 <Icon name="monitor" class="h-6 w-6" strokeWidth={1.1} />
                 View site
