@@ -1,8 +1,9 @@
 ---
 import Base from "../../../layouts/Base.astro";
+import Contact from "../../../components/Contact.astro";
 import Icon from "../../../components/Icon.astro";
 import { resolveCaseStudySections } from "../../../lib/caseStudy";
-import { getAllProjects, projectCoverImage, projectPath } from "../../../lib/projects";
+import { getAllProjects, projectPath } from "../../../lib/projects";
 import type { Project } from "../../../lib/types";
 
 export async function getStaticPaths() {
@@ -26,6 +27,15 @@ interface Props {
 const { project } = Astro.props;
 const sections = resolveCaseStudySections(project);
 const tags = project.techTags;
+const role =
+  project.role ?? (project.companyName ? "Professional project" : "Personal project");
+const lede = project.valueProposition ?? project.projectDescription;
+
+const metaRows = [
+  project.companyName && { label: "Company", value: project.companyName },
+  project.industry && { label: "Industry", value: project.industry },
+  project.purpose && { label: "Purpose", value: project.purpose },
+].filter(Boolean) as { label: string; value: string }[];
 ---
 
 <Base
@@ -33,25 +43,42 @@ const tags = project.techTags;
   description={project.projectDescription}
   canonical={projectPath(project)}
 >
-  <a class="btn btn-light layout-container mt-6 block w-fit" href="/#projects">
-    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"></path>
-    </svg>
-    Back to work
-  </a>
-  <article class="layout-container section-inset-compact">
-    <div class="grid items-end gap-10 md:grid-cols-12">
-      <div class="md:col-span-7">
-        <p class="font-mono text-xs tracking-wide text-muted uppercase">{project.year}</p>
-        <h1 class="type-display-title mt-3 mb-6 w-full text-[2.3rem] sm:text-5xl">
-          {project.projectName}
-        </h1>
-        <p class="mb-6 max-w-xl leading-7 text-muted">{project.projectDescription}</p>
-        <ul class="mb-8 flex flex-wrap gap-2" role="list">
-          {tags.map((tag) => (
-            <li class="tag-chip">{tag}</li>
-          ))}
-        </ul>
+  <main>
+    <div class="layout-container pt-6">
+      <a class="btn btn-light inline-flex w-fit" href="/#projects">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"></path>
+        </svg>
+        Back to work
+      </a>
+    </div>
+
+    <article class="layout-container section-inset-compact stack-section max-w-3xl pb-24 md:pb-32">
+      <header class="stack-section">
+        <p class="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs tracking-wide text-muted uppercase">
+          <span>{project.year}</span>
+          <span class="text-muted" aria-hidden="true">·</span>
+          <span class="normal-case tracking-normal">{role}</span>
+        </p>
+        <h1 class="type-display-title text-[2.3rem] sm:text-5xl">{project.projectName}</h1>
+        <p class="type-section-lede max-w-2xl text-ink">{lede}</p>
+        {
+          project.outcome && (
+            <p class="max-w-2xl text-sm leading-relaxed text-muted">
+              <span class="font-medium text-ink">Outcome:</span>
+              {` ${project.outcome}`}
+            </p>
+          )
+        }
+        {
+          tags.length > 0 && (
+            <ul class="flex flex-wrap gap-2" role="list">
+              {tags.map((tag) => (
+                <li class="tag-chip">{tag}</li>
+              ))}
+            </ul>
+          )
+        }
         <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
           {
             project.githubUrl && (
@@ -77,52 +104,36 @@ const tags = project.techTags;
             )
           }
         </div>
-      </div>
-      <div class="md:col-span-5 md:pl-4">
-        <img
-          src={projectCoverImage(project)}
-          alt={`Screenshot of ${project.projectName}`}
-          width="500"
-          height="300"
-          class="mx-auto block h-auto max-w-full rounded-sm border border-line"
-        />
-      </div>
-    </div>
+      </header>
 
-    <div class="section-inset-block grid stack-grid md:grid-cols-12">
       {
-        project.companyName && (
-          <div class="space-y-4 md:col-span-4">
-            <div class="flex flex-col gap-1 md:flex-row md:justify-between">
-              <p class="font-mono text-xs tracking-wide text-muted uppercase">Company</p>
-              <p class="text-sm leading-7 md:text-right">{project.companyName}</p>
-            </div>
-            {project.industry && (
-              <div class="flex flex-col gap-1 md:flex-row md:justify-between">
-                <p class="font-mono text-xs tracking-wide text-muted uppercase">Industry</p>
-                <p class="text-sm leading-7">{project.industry}</p>
+        metaRows.length > 0 && (
+          <dl class="stack-form gap-4 border border-line p-6">
+            {metaRows.map(({ label, value }) => (
+              <div class="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-8">
+                <dt class="font-mono text-xs tracking-wide text-muted uppercase">{label}</dt>
+                <dd class="text-sm leading-relaxed text-ink sm:max-w-md sm:text-right">{value}</dd>
               </div>
-            )}
-            {project.purpose && (
-              <div class="flex flex-col gap-1 md:flex-row md:justify-between">
-                <p class="font-mono text-xs tracking-wide text-muted uppercase">Purpose</p>
-                <p class="text-sm leading-7">{project.purpose}</p>
-              </div>
-            )}
+            ))}
+          </dl>
+        )
+      }
+
+      {
+        sections.length > 0 && (
+          <div class="stack-section border-t border-line pt-12">
+            {
+              sections.map((section) => (
+                <section class="stack-section max-w-2xl">
+                  <h2 class="font-display text-xl font-semibold text-ink">{section.sectionTitle}</h2>
+                  <p class="text-[0.95rem] leading-7 text-ink">{section.sectionDetails}</p>
+                </section>
+              ))
+            }
           </div>
         )
       }
-      {
-        project.companyName && <div class="hidden md:col-span-8 md:block" />
-      }
-      {
-        sections.map((section) => (
-          <div class="contents">
-            <h2 class="font-display text-xl font-semibold md:col-span-4">{section.sectionTitle}</h2>
-            <p class="text-[0.95rem] leading-7 text-ink md:col-span-8">{section.sectionDetails}</p>
-          </div>
-        ))
-      }
-    </div>
-  </article>
+    </article>
+    <Contact />
+  </main>
 </Base>
