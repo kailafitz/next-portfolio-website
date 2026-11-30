@@ -23,7 +23,12 @@ const tags = project.techTags.slice(0, 8);
       <p class="text-xs text-muted">{role}</p>
     </div>
     <h3 class="font-display text-xl font-semibold leading-snug md:text-2xl">
-      <a class="text-ink no-underline hover:text-primary" href={projectPath(project)}>
+      <a
+        class="text-ink no-underline hover:text-primary"
+        href={projectPath(project)}
+        data-ga="project-details"
+        data-ga-label={project.slug}
+      >
         {project.projectName}
       </a>
     </h3>
@@ -39,7 +44,12 @@ const tags = project.techTags.slice(0, 8);
       ))}
     </ul>
     <div class="flex flex-wrap gap-3 pt-2">
-      <a class="text-sm font-medium text-primary underline-offset-4 hover:underline" href={projectPath(project)}>
+      <a
+        class="text-sm font-medium text-primary underline-offset-4 hover:underline"
+        href={projectPath(project)}
+        data-ga="project-details"
+        data-ga-label={project.slug}
+      >
         More info
       </a>
       {
@@ -50,7 +60,7 @@ const tags = project.techTags.slice(0, 8);
             target="_blank"
             rel="noreferrer"
             data-ga="project-url"
-            data-ga-label={project.projectName}
+            data-ga-label={project.slug}
           >
             <Icon name="monitor" class="h-4 w-4" strokeWidth={1.2} />
             Live
@@ -64,6 +74,8 @@ const tags = project.techTags.slice(0, 8);
             href={project.githubUrl}
             target="_blank"
             rel="noreferrer"
+            data-ga="project-code"
+            data-ga-label={project.slug}
           >
             <Icon name="github" class="h-4 w-4" strokeWidth={1.2} />
             Code
